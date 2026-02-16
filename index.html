@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CSS Position: Интерактивный урок</title>
+    <style>
+      :root {
+        --bg: #f4efe6;
+        --bg-alt: #fff9f1;
+        --ink: #1c1b1a;
+        --muted: #5d5852;
+        --line: #d7cdc0;
+        --accent: #cf3f2e;
+        --accent-2: #0d6e6e;
+        --card: #fffdf8;
+        --ok: #2f7d32;
+        --warn: #b85c00;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(
+            1200px 500px at 90% -10%,
+            #f0c2a2 0%,
+            transparent 60%
+          ),
+          radial-gradient(800px 500px at -10% 10%, #c9e8de 0%, transparent 55%),
+          var(--bg);
+        line-height: 1.5;
+        min-height: 100vh;
+      }
+
+      .wrap {
+        width: min(1050px, 92%);
+        margin: 0 auto;
+        padding: 24px 0 100px;
+      }
+
+      .hero {
+        background: linear-gradient(135deg, #181818 0%, #2f2f2f 100%);
+        color: #fefefe;
+        border-radius: 18px;
+        padding: 26px 24px;
+        border: 1px solid #3d3d3d;
+        box-shadow: 0 16px 30px rgba(0, 0, 0, 0.2);
+      }
+
+      .hero h1 {
+        font-size: clamp(1.5rem, 2.8vw, 2.2rem);
+        margin-bottom: 10px;
+      }
+
+      .hero p {
+        color: #d8d8d8;
+        max-width: 70ch;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 18px;
+        margin-top: 18px;
+      }
+
+      .panel {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 16px;
+      }
+
+      h2 {
+        margin-bottom: 10px;
+        font-size: 1.2rem;
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+
+      .btn {
+        border: 1px solid #b7ab9f;
+        background: #fff;
+        color: #2d2926;
+        border-radius: 999px;
+        padding: 7px 12px;
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 0.9rem;
+        transition:
+          transform 0.12s ease,
+          background 0.2s ease;
+      }
+
+      .btn:hover {
+        transform: translateY(-1px);
+        background: #f6f0e8;
+      }
+
+      .btn.active {
+        background: #1f1f1f;
+        border-color: #1f1f1f;
+        color: #fff;
+      }
+
+      .stage {
+        position: relative;
+        background: var(--bg-alt);
+        border: 1px dashed #bcae9d;
+        border-radius: 12px;
+        min-height: 250px;
+        padding: 14px;
+        overflow: auto;
+      }
+
+      .parent {
+        position: relative;
+        border: 2px solid #6ea3a3;
+        border-radius: 10px;
+        padding: 12px;
+        background: #edfbfb;
+        min-height: 180px;
+      }
+
+      .label {
+        display: inline-block;
+        font-size: 0.8rem;
+        color: #083f3f;
+        background: #c7efef;
+        padding: 3px 8px;
+        border-radius: 999px;
+        margin-bottom: 10px;
+      }
+
+      .row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        min-height: 90px;
+      }
+
+      .box {
+        width: 90px;
+        height: 58px;
+        border-radius: 8px;
+        background: #ddd0c2;
+        border: 1px solid #b19c86;
+        display: grid;
+        place-items: center;
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #2f2923;
+      }
+
+      .target {
+        width: 120px;
+        height: 72px;
+        border-radius: 10px;
+        border: 2px solid #8b2c20;
+        background: #ffddd7;
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        color: #6b1d12;
+        transition: all 0.25s ease;
+        z-index: 3;
+      }
+
+      .note {
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .code {
+        margin-top: 12px;
+        background: #121212;
+        color: #f6f6f6;
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.88rem;
+        overflow-x: auto;
+      }
+
+      .facts {
+        display: grid;
+        gap: 10px;
+      }
+
+      .fact {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px;
+        background: #fffcf6;
+      }
+
+      .fact b {
+        color: #2c2a27;
+      }
+
+      .section {
+        margin-top: 18px;
+      }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .task {
+        border: 1px solid var(--line);
+        background: #fffefb;
+        border-radius: 12px;
+        padding: 12px;
+      }
+
+      .task h3 {
+        margin-bottom: 6px;
+        font-size: 1rem;
+      }
+
+      .task p {
+        font-size: 0.92rem;
+        color: #4c4741;
+      }
+
+      .check {
+        margin-top: 8px;
+        color: var(--ok);
+        font-weight: 700;
+        font-size: 0.88rem;
+      }
+
+      .warning {
+        margin-top: 8px;
+        color: var(--warn);
+        font-weight: 700;
+        font-size: 0.88rem;
+      }
+
+      .sticky-demo {
+        position: relative;
+        max-height: 200px;
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #fff;
+        margin-top: 10px;
+      }
+
+      .sticky-head {
+        position: sticky;
+        top: 0;
+        background: #1d1d1d;
+        color: #fff;
+        padding: 8px 10px;
+        font-weight: 700;
+      }
+
+      .sticky-demo p {
+        padding: 8px 10px;
+        border-top: 1px solid #eee3d5;
+        color: #4f4b46;
+      }
+
+      .back-top {
+        position: fixed;
+        right: 12px;
+        bottom: 12px;
+        width: 48px;
+        height: 48px;
+        border: none;
+        border-radius: 50%;
+        background: var(--accent);
+        color: #fff;
+        font-size: 1rem;
+        font-weight: 800;
+        cursor: pointer;
+        box-shadow: 0 8px 22px rgba(207, 63, 46, 0.35);
+      }
+
+      @media (max-width: 900px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+
+        .cards {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <h1>CSS Position: короткий, но живой урок</h1>
+        <p>
+          Идея для урока: один и тот же блок, 5 режимов позиционирования, и
+          сразу видно разницу. Нажимай кнопки ниже и обсуждай со студентами: где
+          элемент в потоке, от чего идет отсчет и когда это использовать в
+          реальной верстке.
+        </p>
+      </header>
+
+      <section class="grid section">
+        <article class="panel">
+          <h2>Интерактив: как ведет себя элемент</h2>
+          <div class="controls" id="controls">
+            <button class="btn active" data-pos="static">static</button>
+            <button class="btn" data-pos="relative">relative</button>
+            <button class="btn" data-pos="absolute">absolute</button>
+            <button class="btn" data-pos="fixed">fixed</button>
+            <button class="btn" data-pos="sticky">sticky</button>
+          </div>
+
+          <div class="stage">
+            <div class="parent" id="parent">
+              <span class="label">Родитель: position: relative</span>
+              <div class="row">
+                <div class="box">A</div>
+                <div class="target" id="target">TARGET</div>
+                <div class="box">B</div>
+                <div class="box">C</div>
+              </div>
+              <p class="note">
+                Подсказка: для <code>absolute</code> важно, чтобы у родителя был
+                <code>position: relative</code>, иначе отсчет пойдет от окна.
+              </p>
+            </div>
+          </div>
+
+          <pre class="code" id="codeBlock">
+.target {
+  position: static;
+}</pre
+          >
+        </article>
+
+        <aside class="panel">
+          <h2>Формула для объяснения</h2>
+          <div class="facts">
+            <div class="fact">
+              <b>1) В потоке:</b> элемент занимает место или выпадает?
+            </div>
+            <div class="fact">
+              <b>2) Точка отсчета:</b> родитель, окно или исходная позиция?
+            </div>
+            <div class="fact">
+              <b>3) Реальный кейс:</b> где это используется на сайте?
+            </div>
+          </div>
+
+          <div class="section">
+            <h2>Типичные ошибки</h2>
+            <div class="task">
+              <p><b>absolute без relative:</b> элемент уезжает не туда.</p>
+              <p class="warning">
+                Решение: добавить `position: relative` родителю.
+              </p>
+            </div>
+            <div class="task">
+              <p>
+                <b>z-index не работает:</b> у элементов нет позиционирования.
+              </p>
+              <p class="warning">
+                Решение: добавить `position` (кроме static) + z-index.
+              </p>
+            </div>
+            <div class="task">
+              <p>
+                <b>sticky не липнет:</b> нет `top` или мешает `overflow` у
+                предка.
+              </p>
+              <p class="warning">
+                Решение: задать `top: 0` и проверить родителей.
+              </p>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="section panel">
+        <h2>Мини-демо sticky</h2>
+        <p class="note">Прокрути блок: заголовок остается сверху.</p>
+        <div class="sticky-demo">
+          <div class="sticky-head">Я sticky-заголовок</div>
+          <p>Строка 1: контент таблицы или списка.</p>
+          <p>Строка 2: контент таблицы или списка.</p>
+          <p>Строка 3: контент таблицы или списка.</p>
+          <p>Строка 4: контент таблицы или списка.</p>
+          <p>Строка 5: контент таблицы или списка.</p>
+          <p>Строка 6: контент таблицы или списка.</p>
+          <p>Строка 7: контент таблицы или списка.</p>
+        </div>
+      </section>
+    </div>
+
+    <button class="back-top" id="backTop" title="Наверх">↑</button>
+
+    <script>
+      const target = document.getElementById("target");
+      const codeBlock = document.getElementById("codeBlock");
+      const controls = document.getElementById("controls");
+      const buttons = controls.querySelectorAll(".btn");
+      const backTop = document.getElementById("backTop");
+
+      const presets = {
+        static: {
+          styles: {
+            position: "static",
+            top: "auto",
+            left: "auto",
+            right: "auto",
+            bottom: "auto",
+          },
+          code: ".target {\n  position: static;\n}",
+        },
+        relative: {
+          styles: {
+            position: "relative",
+            top: "14px",
+            left: "12px",
+            right: "auto",
+            bottom: "auto",
+          },
+          code: ".target {\n  position: relative;\n  top: 14px;\n  left: 12px;\n}",
+        },
+        absolute: {
+          styles: {
+            position: "absolute",
+            top: "14px",
+            right: "14px",
+            left: "auto",
+            bottom: "auto",
+          },
+          code: ".target {\n  position: absolute;\n  top: 14px;\n  right: 14px;\n}",
+        },
+        fixed: {
+          styles: {
+            position: "fixed",
+            right: "84px",
+            bottom: "16px",
+            top: "auto",
+            left: "auto",
+          },
+          code: ".target {\n  position: fixed;\n  right: 84px;\n  bottom: 16px;\n}",
+        },
+        sticky: {
+          styles: {
+            position: "sticky",
+            top: "12px",
+            left: "auto",
+            right: "auto",
+            bottom: "auto",
+          },
+          code: ".target {\n  position: sticky;\n  top: 12px;\n}",
+        },
+      };
+
+      function applyPreset(name) {
+        const preset = presets[name];
+        Object.entries(preset.styles).forEach(([key, value]) => {
+          target.style[key] = value;
+        });
+        codeBlock.textContent = preset.code;
+        buttons.forEach((btn) =>
+          btn.classList.toggle("active", btn.dataset.pos === name),
+        );
+      }
+
+      controls.addEventListener("click", (event) => {
+        const button = event.target.closest(".btn");
+        if (!button) return;
+        applyPreset(button.dataset.pos);
+      });
+
+      backTop.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    </script>
+  </body>
+</html>
